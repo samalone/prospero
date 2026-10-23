@@ -1,0 +1,36 @@
+# Dev routing through the shared docker-desktop Envoy Gateway (`edge`, defined
+# in ess-kubernetes dev/gateway.yaml), which replaced ingress-nginx there. The
+# Gateway terminates TLS with the shared mkcert localhost-tls cert and
+# redirects HTTP to HTTPS. Host-less, like the drupal6 and registrar routes on
+# the same listener: Envoy never merges a host-less route into a named one,
+# so naming `localhost` here would hide /registrar and Drupal on localhost.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: prospero
+spec:
+  parentRefs:
+    - name: edge
+      sectionName: https
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /prospero
+      backendRefs:
+        - name: prospero
+          port: 80
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: prospero
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: prospero
+  timeout:
+    http:
+      # Was proxy-read/send-timeout 14400. Envoy's default is 15s.
+      requestTimeout: 14400s

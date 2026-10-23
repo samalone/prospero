@@ -2,14 +2,14 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 # Prospero sits in the `default` namespace on docker-desktop alongside
-# the existing drupal6 and registrar apps, all fronted by the same nginx
-# ingress on host `localhost`.
+# the existing drupal6 and registrar apps, all fronted by the same
+# Envoy Gateway (`edge`, defined in ess-kubernetes dev/gateway.yaml).
 
 resources:
   - ../../base
   - configmap.yaml
   - secrets.yaml
-  - ingress.yaml
+  - httproute.yaml
 
 patches:
   - path: deployment-patch.yaml
