@@ -46,9 +46,11 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 10
           resources:
+            # Uses under 1m CPU and ~25Mi on the pc cluster (2026-11-03);
+            # requests are what its shared 1-CPU node reserves.
             requests:
-              memory: "128Mi"
-              cpu: "50m"
+              memory: "64Mi"
+              cpu: "10m"
             limits:
               memory: "512Mi"
               cpu: "500m"
