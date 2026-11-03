@@ -9,6 +9,7 @@ resources:
   - secrets.yaml
   - ingress.yaml
   - ingress-subdomain.yaml
+  - httproute.yaml
 # Production image tag. Bumped by scripts/release.sh from the CLI.
 images:
   - name: llamagraphics/prospero

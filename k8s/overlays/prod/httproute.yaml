@@ -1,0 +1,77 @@
+# Prod routing through the shared edge Gateway on the pc cluster (defined in
+# the ProperCourse repo, kubernetes/edge/), replacing ingress.yaml and
+# ingress-subdomain.yaml at the cutover (ProperCourse bead pc-foh.7.5).
+# prospero-tls is served by the Gateway's https listener.
+#
+# Dedicated host. The app stays mounted at /prospero; the bare host redirects
+# there, as nginx's app-root did (302).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: prospero
+spec:
+  parentRefs:
+    - name: edge
+      sectionName: https
+  hostnames:
+    - prospero.propercourse.app
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /prospero
+            statusCode: 302
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: prospero
+          port: 80
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: prospero
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: prospero
+  timeout:
+    http:
+      # Same as the dev route. Envoy's default is 15s.
+      requestTimeout: 14400s
+---
+# Legacy shared-domain paths, redirect-only. Keeping the path and query lines
+# /prospero/... up 1:1 with the dedicated host's mount path, as nginx's
+# $request_uri did. The longer prefix wins over ProperCourse's catch-all
+# redirects for these hosts.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: prospero-legacy-redirect
+spec:
+  parentRefs:
+    - name: edge
+      sectionName: https
+  hostnames:
+    - proper-course.app
+    - proper-score.app
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /prospero
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            hostname: prospero.propercourse.app
+            statusCode: 301
