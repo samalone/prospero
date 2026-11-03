@@ -1,0 +1,20 @@
+# The TLS certificate for prospero.propercourse.app, served by the shared edge Gateway's
+# https listener (ProperCourse kubernetes/edge/). Standalone since the
+# Ingress that used to generate it was removed (ProperCourse pc-foh.7.9);
+# the spec matches what that Ingress produced, so adopting it didn't reissue.
+# A host added here must also go in the edge's http-to-https route.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: prospero-tls
+spec:
+  secretName: prospero-tls
+  dnsNames:
+    - prospero.propercourse.app
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: letsencrypt-prod
+  usages:
+    - digital signature
+    - key encipherment
