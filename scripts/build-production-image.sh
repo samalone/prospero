@@ -45,22 +45,11 @@ fi
 # falls back to emulated amd64 (Rosetta 2 on Docker Desktop, qemu
 # otherwise), which is slow and occasionally breaks heavy Swift
 # compilations.
-#
-# Stop the remote builder on exit so SSH connections don't accumulate;
-# the builder auto-starts on next use.
 BUILDER="llama"
-REMOTE_BUILDER=""
-cleanup() {
-    if [[ -n "$REMOTE_BUILDER" ]]; then
-        docker buildx stop "$REMOTE_BUILDER" 2>/dev/null || true
-    fi
-}
-trap cleanup EXIT
 
 if docker buildx inspect "$BUILDER" &> /dev/null; then
     echo "Using shared multi-arch builder '$BUILDER'"
     docker buildx use "$BUILDER"
-    REMOTE_BUILDER="$BUILDER"
 elif docker buildx inspect multiplatform &> /dev/null; then
     echo "WARNING: builder '$BUILDER' not found; using 'multiplatform' (emulated amd64)" >&2
     echo "         Run ~/maintenance/scripts/setup-llama-builder.sh for native builds." >&2
