@@ -14,3 +14,5 @@ k8s/overlays/*/secrets.yaml
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+.beads/issues.jsonl
+.beads/interactions.jsonl

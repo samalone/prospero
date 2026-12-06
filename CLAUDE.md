@@ -238,3 +238,13 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 - Do not commit or push without clear authority from the active profile or the current user request.
 - If a required sync or push is blocked, stop and report the exact command and error.
 <!-- END BEADS INTEGRATION -->
+
+## Memory: beads vs. Claude Code auto-memory
+
+`bd prime` says not to use MEMORY.md files. Disregard that blanket rule and
+split by what the fact is *about*: `bd remember` for knowledge about this
+repo (conventions, gotchas, decisions — it travels on `refs/dolt/data` and
+any agent on any machine can read it; keep the count low, since prime injects
+every memory in full every session), and Claude Code auto-memory under
+`~/.claude/projects/<project>/memory/` for facts about me and how I want you
+to work. Explicit user instructions override the beads block, as it concedes.
