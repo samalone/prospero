@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "prospero",
+  "project_id": "d8eb6d77-8728-460a-90fc-5e991e7a37c0"
+}
