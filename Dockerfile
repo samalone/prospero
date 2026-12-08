@@ -1,12 +1,14 @@
 # Multi-stage Dockerfile for Prospero
-# Stage 1: Build with Swift 6.2 on Ubuntu 24.04 (Noble)
+# Stage 1: Build with Swift 6.4 on Ubuntu 24.04 (Noble)
 # Stage 2: Slim runtime with just the binary and resource bundles
 #
 # Modeled on Life Balance's Dockerfile.
 
 # ── Build stage ──────────────────────────────────────────────────────────────
 
-FROM swift:6.2-noble AS builder
+# Pinned to a patch release: 6.4.0's static stdlib fails to link Foundation's
+# ICU symbols, and a local swift:6.4-noble can be a stale 6.4.0 download.
+FROM swift:6.4.2-noble AS builder
 
 # TARGETARCH is automatically provided by BuildKit when using --platform.
 # We use it for architecture-specific cache IDs so AMD64 and ARM64 builds
@@ -44,28 +46,29 @@ RUN --mount=type=cache,target=/root/.swiftpm,id=prospero-swiftpm-${TARGETARCH} \
 # Release build with static stdlib linking. Binary + resource bundles are
 # copied out of the cache mount into /tmp so they survive into the runtime
 # stage (cache mounts are not part of the layer).
+#
+# Ask SwiftPM for the products directory rather than searching for it: Swift
+# 6.4's swift-build moved it to .build/out/Products/Release-linux-<arch>.
+# Resource bundles are *.bundle under 6.4 and *.resources before it; match
+# both, and fail the build if none are found, because a missing bundle
+# otherwise builds fine and ships an image without its static files.
 RUN --mount=type=cache,target=/root/.swiftpm,id=prospero-swiftpm-${TARGETARCH} \
     --mount=type=cache,target=/app/.build,id=prospero-build-${TARGETARCH} \
-    swift build -c release --product Prospero -Xswiftc -static-stdlib && \
-    RELEASE_DIR=$(find /app/.build -type d \( \
-        -path "*/aarch64-unknown-linux-gnu/release" -o \
-        -path "*/x86_64-unknown-linux-gnu/release" \
-    \) 2>/dev/null | head -1) && \
-    if [ -z "$RELEASE_DIR" ]; then \
-        RELEASE_DIR=$(find /app/.build -type d -name "release" 2>/dev/null | head -1); \
+    set -e && \
+    swift build -c release --product Prospero --static-swift-stdlib && \
+    RELEASE_DIR=$(swift build -c release --static-swift-stdlib --show-bin-path) && \
+    if [ ! -f "$RELEASE_DIR/Prospero" ]; then \
+        echo "ERROR: Release binary not found in $RELEASE_DIR" && exit 1; \
     fi && \
-    if [ -z "$RELEASE_DIR" ] || [ ! -f "$RELEASE_DIR/Prospero" ]; then \
-        echo "ERROR: Release binary not found" && \
-        find /app/.build -type d -name "release" 2>/dev/null && \
-        exit 1; \
-    fi && \
-    mkdir -p /tmp/build-output && \
+    mkdir -p /tmp/build-output /tmp/resources && \
     cp "$RELEASE_DIR/Prospero" /tmp/build-output/Prospero && \
-    mkdir -p /tmp/resources && \
-    find "$RELEASE_DIR" -maxdepth 1 -type d -name "*.resources" \
+    find "$RELEASE_DIR" -maxdepth 1 -type d \( -name "*.bundle" -o -name "*.resources" \) \
         -exec cp -r {} /tmp/resources/ \; && \
-    echo "Binary: $(file /tmp/build-output/Prospero)" && \
-    echo "Resources:" && ls /tmp/resources/ 2>/dev/null || true
+    if [ -z "$(ls -A /tmp/resources)" ]; then \
+        echo "ERROR: no resource bundles found in $RELEASE_DIR" && exit 1; \
+    fi && \
+    echo "Binary:" && ls -l /tmp/build-output/Prospero && \
+    echo "Resources:" && ls /tmp/resources/
 
 # ── Runtime stage ────────────────────────────────────────────────────────────
 
@@ -95,7 +98,8 @@ COPY --from=builder /usr/lib/swift/linux/ /usr/lib/swift/linux/
 
 COPY --from=builder /tmp/build-output/Prospero /app/Prospero
 
-# On Linux, Swift looks for .resources directories next to the executable.
+# On Linux, Swift looks for resource bundles (.bundle in 6.4, .resources
+# before) next to the executable.
 COPY --from=builder /tmp/resources/ /app/
 
 RUN useradd --create-home --shell /bin/bash app
