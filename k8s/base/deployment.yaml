@@ -18,6 +18,9 @@ spec:
       labels:
         app: prospero
     spec:
+      # Prospero never calls the Kubernetes API, so don't mount a
+      # service-account token it could leak.
+      automountServiceAccountToken: false
       containers:
         - name: prospero
           image: llamagraphics/prospero:latest
