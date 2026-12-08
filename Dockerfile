@@ -72,7 +72,10 @@ RUN --mount=type=cache,target=/root/.swiftpm,id=prospero-swiftpm-${TARGETARCH} \
 
 # ── Runtime stage ────────────────────────────────────────────────────────────
 
-FROM ubuntu:24.04
+# Named so the build scripts can pass --no-cache-filter runtime: otherwise a
+# rebuild reuses the cached apt layer below and ships the same vulnerable
+# packages it was meant to replace.
+FROM ubuntu:24.04 AS runtime
 
 ARG APP_VERSION=dev
 ENV APP_VERSION=$APP_VERSION
@@ -81,7 +84,11 @@ LABEL org.opencontainers.image.vendor="Llamagraphics, Inc."
 LABEL org.opencontainers.image.title="Prospero"
 LABEL org.opencontainers.image.description="Reverse weather forecaster"
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Upgrade first: packages already in the base image (libzstd1, libc6, ...)
+# aren't touched by install, so they'd otherwise stay at the base image's
+# versions however new the security pocket is.
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends \
     ca-certificates \
     libcurl4 \
     libxml2 \

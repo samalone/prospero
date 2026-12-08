@@ -24,6 +24,8 @@ fi
 
 echo "Building Docker image (log: $LOG)..."
 if ! docker build \
+    --pull \
+    --no-cache-filter runtime \
     --build-arg APP_VERSION="$APP_VERSION" \
     -t llamagraphics/prospero:dev \
     . > "$LOG" 2>&1; then

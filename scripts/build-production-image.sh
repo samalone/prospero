@@ -60,6 +60,8 @@ else
 fi
 
 docker buildx build \
+    --pull \
+    --no-cache-filter runtime \
     --platform linux/amd64,linux/arm64 \
     --build-arg APP_VERSION="$VERSION" \
     --tag "$IMAGE:$VERSION" \
