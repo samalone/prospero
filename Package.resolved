@@ -61,7 +61,7 @@
       "location" : "https://github.com/samalone/hummingbird-auth.git",
       "state" : {
         "branch" : "main",
-        "revision" : "095327bcf525b2347b193324c99344f4e0d36fe0"
+        "revision" : "17727de2ba659ad48a06b720dcc183e566867e06"
       }
     },
     {
@@ -357,8 +357,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/edgewoodsailing/swift-webauthn.git",
       "state" : {
-        "revision" : "c67f08e3a29433ca06fa84067db74635a26c1937",
-        "version" : "1.0.0-beta.4-edgewood.3"
+        "revision" : "29c77f84acc669ee1e2e329dec76f15fbdf7eeda",
+        "version" : "1.0.0-beta.4-edgewood.4"
       }
     }
   ],
