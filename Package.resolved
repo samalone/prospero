@@ -1,5 +1,5 @@
 {
-  "originHash" : "e5e12d92df96d98bce63b7d4e43a11f37839c8fd8667ea14ad4a36f5d7b761be",
+  "originHash" : "c596fea698fc50ae1a8f43a29f08c6679a1f9e5420bad57225c56bd06489b663",
   "pins" : [
     {
       "identity" : "async-http-client",
@@ -61,7 +61,7 @@
       "location" : "https://github.com/samalone/hummingbird-auth.git",
       "state" : {
         "branch" : "main",
-        "revision" : "e592f2521b674aa660726a4a3740fbcb2a73853a"
+        "revision" : "5d505edbbb5dcfca53d640898621d70217c99987"
       }
     },
     {
