@@ -39,7 +39,11 @@ let package = Package(
         ),
         .testTarget(
             name: "ProsperoTests",
-            dependencies: ["Prospero"]
+            dependencies: [
+                "Prospero",
+                .product(name: "ServiceLifecycle", package: "swift-service-lifecycle"),
+                .product(name: "ServiceLifecycleTestKit", package: "swift-service-lifecycle"),
+            ]
         ),
     ]
 )

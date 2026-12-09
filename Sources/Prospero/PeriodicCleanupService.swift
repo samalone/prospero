@@ -7,7 +7,7 @@ import ServiceLifecycle
 /// challenges, and invitations that expired unused.
 ///
 /// Runs once at startup and then every `interval` (default one hour). The
-/// sleep is cancelled on graceful shutdown. Copied from Life Balance, minus
+/// sleep ends as soon as graceful shutdown begins. Copied from Life Balance, minus
 /// its OAuth cleanup, which Prospero doesn't use.
 struct PeriodicCleanupService: Service {
     let fluent: Fluent
@@ -21,10 +21,14 @@ struct PeriodicCleanupService: Service {
     }
 
     func run() async throws {
-        while !Task.isCancelled {
+        // ServiceLifecycle's graceful shutdown doesn't cancel this task, so
+        // the sleep must be wrapped or SIGTERM would wait out the interval.
+        while !Task.isCancelled, !Task.isShuttingDownGracefully {
             await performCleanup()
             do {
-                try await Task.sleep(for: interval)
+                try await cancelWhenGracefulShutdown {
+                    try await Task.sleep(for: interval)
+                }
             } catch {
                 break
             }
