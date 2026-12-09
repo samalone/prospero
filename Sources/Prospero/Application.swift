@@ -151,8 +151,7 @@ struct Serve: AsyncParsableCommand {
         // Middleware (SessionMiddleware now handles masquerade detection).
         // These are router-level so they run for every request, including
         // health checks and static files.
-        router.add(middleware: LogRequestsMiddleware(.info))
-        router.add(middleware: ErrorLoggingMiddleware(logger: logger))
+        router.add(middleware: RequestLoggingMiddleware<AppRequestContext>())
         router.add(middleware: SessionMiddleware<AppRequestContext>(
             db: db, config: authConfig.session
         ))
@@ -347,7 +346,7 @@ struct Serve: AsyncParsableCommand {
                 availableConnectionsDelegate: MaximumAvailableConnections(512)
             )
         )
-        service.addServices(fluent)
+        service.addServices(fluent, PeriodicCleanupService(fluent: fluent, logger: logger))
 
         logger.info("Prospero running on http://\(hostname):\(port)\(mountPath)")
         try await service.runService()

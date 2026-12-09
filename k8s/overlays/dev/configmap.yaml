@@ -12,3 +12,6 @@ data:
   WEBAUTHN_RP_ID: "localhost"
   WEBAUTHN_RP_ORIGIN: "https://localhost"
   BASE_URL: "https://localhost/prospero"
+  # Request logger level (Hummingbird reads LOG_LEVEL). Must stay at or
+  # below `notice` so hummingbird-auth's sign-in/session lines show up.
+  LOG_LEVEL: "info"

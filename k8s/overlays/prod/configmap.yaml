@@ -14,3 +14,6 @@ data:
   # on this host — which is why the old routes redirect rather than proxy.
   WEBAUTHN_RP_ORIGIN: "https://prospero.propercourse.app"
   BASE_URL: "https://prospero.propercourse.app/prospero"
+  # Request logger level (Hummingbird reads LOG_LEVEL). Must stay at or
+  # below `notice` so hummingbird-auth's sign-in/session lines show up.
+  LOG_LEVEL: "info"
